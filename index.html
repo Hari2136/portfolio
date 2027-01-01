@@ -1,700 +1,474 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <meta name="description" content="Portfolio of Harinand K, an Electronics & IoT Engineering student at TKM College of Engineering, specializing in hardware prototyping and embedded systems.">
-    <meta name="keywords" content="Harinand K, Electronics Engineer, IoT, Embedded Systems, TKM College of Engineering, Hardware Prototyping, ESP32, Arduino, Portfolio">
-    <meta name="author" content="Harinand K">
-    
-    <title>Harinand K | Electronics & IoT Engineer</title>
-    
-    <style>
-        /* CSS Variables */
-        :root {
-            --bg-color: #080808; 
-            --card-bg: rgba(25, 25, 25, 0.65); 
-            --accent: #00ffcc;
-            --accent-glow: rgba(0, 255, 204, 0.4); 
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --nav-bg: rgba(8, 8, 8, 0.85);
-            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --font-mono: 'Courier New', Courier, monospace;
-        }
-
-        /* Reset & Base Styles */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: var(--font-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-            position: relative;
-            cursor: none; 
-        }
-
-        /* Hide default cursor on interactive elements */
-        a, button, .btn {
-            cursor: none;
-        }
-
-        /* --- Custom Cursor --- */
-        .cursor-dot,
-        .cursor-ring {
-            position: fixed;
-            top: 0;
-            left: 0;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            z-index: 9999;
-            pointer-events: none; 
-        }
-
-        .cursor-dot {
-            width: 6px;
-            height: 6px;
-            background-color: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
-        }
-
-        .cursor-ring {
-            width: 30px;
-            height: 30px;
-            border: 2px solid rgba(0, 255, 204, 0.5);
-            transition: width 0.2s ease-out, height 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
-        }
-
-        .cursor-ring.hovered {
-            width: 50px;
-            height: 50px;
-            background-color: rgba(0, 255, 204, 0.1);
-            border-color: rgba(0, 255, 204, 0.8);
-        }
-
-        /* --- Canvas Background --- */
-        #network-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -2; 
-            pointer-events: none;
-        }
-
-        /* --- Softened Ambient Glow --- */
-        #ambient-glow {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 50vw;
-            height: 50vw;
-            max-width: 700px;
-            max-height: 700px;
-            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(0,255,204,0) 70%);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(120px); 
-            z-index: -1; 
-            pointer-events: none;
-            animation: breathe 8s infinite alternate ease-in-out;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            bottom: -10%;
-            right: -10%;
-            width: 40vw;
-            height: 40vw;
-            background: radial-gradient(circle, rgba(0, 255, 204, 0.15) 0%, rgba(0,255,204,0) 70%);
-            filter: blur(100px);
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        @keyframes breathe {
-            0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.95); } 
-            100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1.05); }
-        }
-
-        /* --- Content Styles --- */
-        h1, h2, h3, h4 {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        a {
-            text-decoration: none;
-            color: var(--text-main);
-            transition: color 0.3s ease;
-        }
-
-        a:hover {
-            color: var(--accent);
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px;
-            position: relative;
-            z-index: 1; 
-        }
-
-        section {
-            padding: 100px 0;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            margin-bottom: 2rem;
-            position: relative;
-            display: inline-block;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -5px;
-            width: 50%;
-            height: 3px;
-            background-color: var(--accent);
-        }
-
-        .mono {
-            font-family: var(--font-mono);
-            color: var(--accent);
-            font-size: 0.9rem;
-        }
-
-        /* Navigation */
-        nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background: var(--nav-bg);
-            backdrop-filter: blur(15px);
-            z-index: 1000;
-            padding: 1.5rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .nav-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--accent);
-            letter-spacing: 1px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-        }
-
-        .nav-links a {
-            font-size: 0.95rem;
-            font-weight: 500;
-            letter-spacing: 0.5px;
-        }
-
-        /* Hero Section */
-        #hero {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            padding-top: 60px;
-        }
-
-        .hero-content h1 {
-            font-size: 4rem;
-            margin-bottom: 0.5rem;
-            letter-spacing: -1px;
-        }
-
-        .hero-content h2 {
-            font-size: 1.5rem;
-            color: var(--text-muted);
-            margin-bottom: 2rem;
-            font-weight: 400;
-            min-height: 36px;
-        }
-
-        .cursor {
-            display: inline-block;
-            width: 3px;
-            background-color: var(--accent);
-            animation: blink 1s step-end infinite;
-            margin-left: 5px;
-            vertical-align: text-bottom;
-            height: 1.3rem;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 0.8rem 2rem;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            border-radius: 4px;
-            font-family: var(--font-mono);
-            font-size: 1rem;
-            background: rgba(8, 8, 8, 0.5);
-            backdrop-filter: blur(5px);
-            transition: all 0.3s ease;
-            margin-right: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .btn:hover {
-            background: rgba(0, 255, 204, 0.15); 
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
-        }
-
-        .btn-solid {
-            background: var(--accent);
-            color: var(--bg-color);
-        }
-
-        .btn-solid:hover {
-            background: #00e6b8;
-            box-shadow: 0 0 15px var(--accent-glow);
-            color: var(--bg-color);
-        }
-
-        /* About Section */
-        #about p {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 800px;
-        }
-
-        /* Skills Section */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .skill-box {
-            background: var(--card-bg);
-            backdrop-filter: blur(15px);
-            padding: 1.5rem;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 3px solid var(--accent);
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-        }
-
-        .skill-box:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); 
-            border-color: rgba(0, 255, 204, 0.4); 
-        }
-
-        .skill-box h3 {
-            margin-bottom: 1rem;
-            font-size: 1.2rem;
-        }
-
-        .skill-list {
-            list-style: none;
-        }
-
-        .skill-list li {
-            color: var(--text-main); 
-            margin-bottom: 0.5rem;
-            padding-left: 1.5rem;
-            position: relative;
-        }
-
-        .skill-list li::before {
-            content: '▹';
-            position: absolute;
-            left: 0;
-            color: var(--accent);
-        }
-
-        /* Internship Experience Section */
-        .timeline {
-            position: relative;
-            max-width: 800px;
-            margin-left: 1rem;
-            border-left: 2px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .timeline-item {
-            padding-left: 2rem;
-            position: relative;
-            margin-bottom: 2.5rem;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            background: var(--bg-color);
-            border: 2px solid var(--accent);
-            border-radius: 50%;
-            left: -8px;
-            top: 5px;
-            transition: background 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .timeline-item:hover::before {
-            background: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
-        }
-
-        .timeline-item h3 {
-            font-size: 1.25rem;
-            margin-bottom: 0.5rem;
-            color: #fff;
-        }
-
-        .timeline-item p {
-            color: var(--text-muted);
-        }
-
-        /* Projects Section */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .project-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 2rem;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .project-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: var(--accent);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s ease;
-        }
-
-        .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
-            border-color: rgba(0, 255, 204, 0.3);
-        }
-
-        .project-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .project-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 1rem;
-        }
-
-        .project-card p {
-            color: var(--text-muted);
-            flex-grow: 1;
-        }
-
-        /* Footer / Contact Section */
-        footer {
-            background: rgba(8, 8, 8, 0.9);
-            backdrop-filter: blur(15px);
-            padding: 4rem 0 2rem;
-            text-align: center;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            position: relative;
-            z-index: 1;
-        }
-
-        .contact-text {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            color: #fff;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-
-        .social-links a {
-            font-family: var(--font-mono);
-            font-size: 1rem;
-            color: var(--text-muted);
-        }
-
-        .social-links a:hover {
-            color: var(--accent);
-            text-shadow: 0 0 10px var(--accent-glow);
-        }
-
-        .copyright {
-            color: #555;
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .hero-content h1 { font-size: 3rem; }
-            .hero-content h2 { font-size: 1.2rem; }
-            .nav-links { display: none; }
-            section { padding: 60px 0; }
-            
-            /* Disabled custom cursor and giant ambient glow for mobile, but KEPT the network canvas */
-            #ambient-glow, .cursor-dot, .cursor-ring { display: none; }
-            body, a, button, .btn { cursor: auto; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harinand K. | VLSI & Digital Design Portfolio</title>
+<meta name="description" content="Harinand K. is an Electronics and Communication Engineering undergraduate at TKM College of Engineering focused on VLSI, digital design, Verilog HDL and signal-processing hardware.">
+<meta name="theme-color" content="#EEE8DC">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<noscript><style>.pre{display:none}</style></noscript>
+<style>
+/* ============ TOKENS: 4 colours, 2 fonts, 2 eases (set in JS), one spacing scale ============ */
+:root{--paper:#EEE8DC;--ink:#121110;--ember:#FF4A1C;--cobalt:#2F3DFF;--gx:clamp(1.25rem,4vw,4rem);
+--serif:"Instrument Serif",Georgia,serif;--sans:"Inter Tight",system-ui,sans-serif}
+body{--bg:var(--paper);--fg:var(--ink);--ac:var(--ember);--ln:color-mix(in srgb,var(--fg) 22%,transparent)}
+body[data-t=dark]{--bg:var(--ink);--fg:var(--paper)}
+body[data-t=blue]{--bg:var(--cobalt);--fg:var(--paper);--ac:var(--paper)}
+body[data-t=ember]{--bg:var(--ember);--fg:var(--ink);--ac:var(--ink)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .9s,color .9s;overflow-x:hidden}
+h1,h2,h3,p,ul,figure{margin:0;padding:0}ul{list-style:none}a{color:inherit}img{display:block;width:100%;height:100%;object-fit:cover}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}
+::selection{background:var(--ac);color:var(--bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fine,.fine *{cursor:none!important}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.14;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+/* type */
+.serif,h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+h2{font-size:clamp(2.6rem,7.4vw,7rem);line-height:.95}
+h2 em,h1 em{color:var(--ac);font-style:italic}
+.kick{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:1.2rem;display:flex;gap:.7rem;align-items:center}
+.kick::before{content:"";width:2rem;height:1px;background:currentColor}
+.lead{font-size:clamp(1.05rem,1.5vw,1.3rem);max-width:38rem;opacity:.85;margin-top:1.5rem}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .12em;margin:0 -.04em}.c{display:inline-block}
+.scrub .w{overflow:visible}
+/* shared bits */
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:1em 1.7em;border-radius:99px;background:var(--fg);color:var(--bg);border:1px solid var(--fg);font-weight:500;text-decoration:none;font-size:.95rem;transition:background-color .4s,color .4s}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--ln)}
+.btn:hover{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+body[data-t=blue] .btn:hover{color:var(--cobalt)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip,.tags li{border:1px solid var(--ln);border-radius:99px;padding:.3em .9em;font-size:.82rem;transition:background-color .3s,color .3s}
+.chip:hover{background:var(--fg);color:var(--bg)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.bd{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.3em .8em;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.bd.wip{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+section{position:relative;z-index:2;background:var(--bg);color:var(--fg);transition:background-color .9s,color .9s}
+.pad{padding:clamp(5rem,16vh,10rem) var(--gx)}
+.ph{position:relative;overflow:hidden;border-radius:28px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.ph.miss img{display:none}.ph.miss::after{content:"HK";position:absolute;inset:0;display:grid;place-items:center;font:italic 5rem var(--serif);color:var(--ac)}
+.ph img{transform:scale(1.2)}
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:1.1rem var(--gx);color:#fff;mix-blend-mode:difference}
+.nav a{text-decoration:none}.logo{font:1.6rem var(--serif)}
+.nav ul{display:flex;gap:1.8rem;font-size:.85rem}.nav ul a{position:relative}.nav ul a::after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
+.burger{display:none;font-size:.85rem}
+.bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:55;background:var(--ember);transform:scaleX(0);transform-origin:left}
+.cur{position:fixed;left:0;top:0;z-index:70;pointer-events:none;mix-blend-mode:difference;display:none}
+.fine .cur{display:block}.cur i{display:block;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;transition:transform .5s cubic-bezier(.16,1,.3,1)}.cur.big i{transform:scale(3.4)}
+/* preloader */
+.pre{position:fixed;inset:0;z-index:80;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:var(--gx);clip-path:inset(0)}
+.pre b{font:400 clamp(6rem,26vw,24rem)/.8 var(--serif);align-self:flex-end}.pre span{font:1.6rem var(--serif)}
+.pre p{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+/* hero */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.orbfb{display:none;position:fixed;z-index:0;right:8vw;top:18vh;width:min(46vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--paper),var(--ember) 45%,var(--cobalt))}
+.nogl .orbfb{display:block}
+.hero{position:sticky;top:0;z-index:1;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:7rem var(--gx) 2.5rem;overflow:hidden}
+.eyebrow{display:flex;align-items:center;gap:.7rem;font-size:.85rem;margin-bottom:1rem}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--ember);animation:pl 1.8s infinite}@keyframes pl{50%{box-shadow:0 0 0 8px transparent;opacity:.5}0%{box-shadow:0 0 0 0 var(--ember)}}
+.mega{font-size:clamp(4.6rem,21vw,21rem);line-height:.8;text-transform:none}.mega .l{display:block}.mega .l:last-child{font-style:italic;color:var(--ember)}
+.hero-row{display:grid;grid-template-columns:1fr 1.2fr auto;gap:2rem;align-items:end;margin-top:2rem;border-top:1px solid var(--ln);padding-top:1.4rem}
+.role{font:clamp(1.3rem,2.2vw,2rem) var(--serif)}.hero-row p:nth-child(2){opacity:.8;max-width:34rem;font-size:.95rem}.ctas{display:flex;gap:.7rem;flex-wrap:wrap}
+.hero-ph{position:absolute;right:var(--gx);top:7rem;width:clamp(150px,17vw,260px);aspect-ratio:3/4;border-radius:999px 999px 28px 28px}
+.scroll{position:absolute;left:var(--gx);top:7rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+/* about */
+.about{border-radius:48px 48px 0 0;margin-top:-1px;padding:0 0 clamp(5rem,14vh,9rem)}
+.mq{overflow:hidden;border-bottom:1px solid var(--ln);padding:1.4rem 0}.mq-t{display:flex;width:max-content;gap:3rem;animation:mq 38s linear infinite;font:italic clamp(2rem,4vw,3.4rem) var(--serif);white-space:nowrap}
+.mq-t span::after{content:"✦";margin-left:3rem;color:var(--ember);font-style:normal;font-size:.6em;vertical-align:.2em}@keyframes mq{to{transform:translateX(-50%)}}
+.about-in{padding:clamp(4rem,12vh,8rem) var(--gx) 0}.about-in h2{margin-bottom:3rem}
+.stmt{font:clamp(1.5rem,3.1vw,2.9rem)/1.15 var(--serif);max-width:62rem;display:grid;gap:1.6rem}.stmt strong{font-weight:400;color:var(--ac)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(150px,auto);gap:1rem;margin-top:clamp(3rem,8vh,6rem)}
+.tile{border:1px solid var(--ln);border-radius:28px;padding:1.4rem;display:flex;flex-direction:column;justify-content:space-between;grid-column:span 3}
+.tile b{font:400 clamp(3.4rem,7vw,6.5rem)/.9 var(--serif)}.tile b small{font-size:.35em;opacity:.6}.tile span{font-size:.85rem;opacity:.75}
+.tile.hot{background:var(--ember);color:var(--ink);border-color:var(--ember);grid-column:span 3;grid-row:span 2}
+.bento .ph{grid-column:span 3;grid-row:span 2;border-radius:28px}.bento .ph.b{grid-column:span 3}
+/* work (pinned horizontal) */
+.work{height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.track{display:flex;gap:1.4rem;width:max-content;padding:0 var(--gx);align-items:center}
+.wi{flex:0 0 min(84vw,520px);padding-right:3rem}
+.pc{flex:0 0 min(80vw,430px);padding:1.8rem;border:1px solid var(--ln);border-radius:28px;display:flex;flex-direction:column;gap:.9rem;background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:.92rem;will-change:transform}
+.pc.wide{flex-basis:min(88vw,760px)}
+.pc .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.pc h3{font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1}.cat{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.pc p{opacity:.88}.chain{display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center;font-size:.8rem}.chain i{font-style:normal;color:var(--ac)}.chain span{border-bottom:1px solid var(--ln)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}.cols h4{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6;font-weight:500}.cols li{padding:.3rem 0;border-top:1px solid var(--ln);font-size:.85rem}
+.note{font-size:.8rem;border-left:2px solid var(--ac);padding-left:.8rem;opacity:.9}
+.wbar{position:absolute;left:var(--gx);right:var(--gx);bottom:2rem;height:2px;background:var(--ln)}.wbar i{display:block;height:100%;background:var(--ac);transform:scaleX(0);transform-origin:left}
+/* skills */
+.sk{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem;padding:2rem 0;border-top:1px solid color-mix(in srgb,var(--fg) 30%,transparent)}
+.sk h3{font-size:clamp(2rem,4vw,3.6rem);line-height:1}.sk small{display:block;margin-top:.6rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.sk .chip:hover{background:var(--paper);color:var(--cobalt)}
+/* education + research */
+.tl{margin-top:3rem}.tl li{display:grid;grid-template-columns:1fr 2fr auto;gap:2rem;padding:2rem 0;border-top:1px solid var(--ln);align-items:start}
+.tl .per{font:clamp(2rem,4.4vw,4rem)/1 var(--serif);color:var(--ac)}.tl h3{font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1.05}.tl p{opacity:.8;margin-top:.4rem}
+.gpa{margin-top:1rem;display:flex;align-items:center;gap:1rem}.gpa b{font:3rem/1 var(--serif)}.gpa b small{font-size:.4em;opacity:.6}.meter{flex:1;height:4px;background:var(--ln);border-radius:4px;overflow:hidden;max-width:14rem}.meter i{display:block;height:100%;width:93%;background:var(--ac);transform-origin:left}
+.card{border:1px solid var(--ln);border-radius:28px;padding:clamp(1.4rem,3vw,2.6rem);margin-top:3rem;display:grid;gap:1rem}
+.card h3{font-size:clamp(1.8rem,3.4vw,3rem);line-height:1}
+/* experience */
+.exp{grid-template-columns:1fr auto;gap:1.2rem 2rem;align-items:start}.exp .dur{grid-row:span 3;text-align:right}.dur b{font:clamp(4rem,9vw,8rem)/.8 var(--serif);color:var(--ac)}.dur span{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.meta{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:.85rem;opacity:.8}
+.org{margin-top:3rem}.org>h3{font-size:clamp(2rem,4vw,3.4rem)}.org>p{opacity:.7;margin-bottom:1rem}
+.role{display:grid;grid-template-columns:1fr 1.6fr auto;gap:.4rem 2rem;padding:1.3rem 0;border-top:1px solid var(--ln);align-items:baseline}
+.role h4{margin:0;font:1.8rem var(--serif);font-weight:400}.role .u{font-size:.85rem;opacity:.75}.role .d{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);white-space:nowrap}.role p{grid-column:2/4;opacity:.85;font-size:.92rem}
+/* contact */
+.contact{padding-bottom:2rem;overflow:hidden}.contact h2{font-size:clamp(3.6rem,15vw,15rem);line-height:.82;margin:1rem 0 2rem}.contact h2 em{color:var(--paper)}
+.cgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:3rem;align-items:end}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem 0;border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);text-decoration:none;transition:padding .6s cubic-bezier(.16,1,.3,1)}
+.cl:hover{padding-left:1.2rem}.cl b{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;opacity:.7}.cl span{font:clamp(1.3rem,3vw,2.7rem) var(--serif);overflow-wrap:anywhere}
+.contact .btn{background:var(--ink);color:var(--paper);border-color:var(--ink)}.contact .btn.ghost{background:transparent;color:var(--ink)}.contact .btn:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.contact .ph{aspect-ratio:3/4;transform:rotate(3deg)}
+.foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.8rem;margin-top:4rem;padding-top:1.2rem;border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+/* responsive: tablet + mobile simplify (no pin, no cursor, lighter 3D) */
+@media(max-width:899px){
+.nav ul{position:fixed;inset:0;background:var(--ink);color:var(--paper);flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--gx);gap:1rem;font:clamp(2.4rem,11vw,4rem) var(--serif);clip-path:circle(0 at 100% 0);transition:clip-path .9s cubic-bezier(.16,1,.3,1)}
+.nav.open ul{clip-path:circle(150% at 100% 0)}.burger{display:block;position:relative;z-index:2}
+.hero-row,.cgrid,.sk,.tl li,.role{grid-template-columns:1fr}.role p{grid-column:auto}.hero-ph{top:5.5rem;width:36vw}.scroll{display:none}
+.work{height:auto;display:block;padding:5rem 0}.track{flex-direction:column;width:auto;align-items:stretch;padding:0 var(--gx)}.wi{flex:auto;padding:0 0 2rem}.pc,.pc.wide{flex:auto}.wbar{display:none}.cols{grid-template-columns:1fr}
+.bento .ph,.tile,.tile.hot{grid-column:span 6}.bento .ph{grid-row:span 1;aspect-ratio:3/4}.exp{grid-template-columns:1fr}.exp .dur{text-align:left;grid-row:auto}.contact .ph{max-width:260px}.about{border-radius:32px 32px 0 0}}
+@media(max-height:700px) and (min-width:900px){.pc{padding:1.2rem;font-size:.85rem;gap:.6rem}}
+.rm .work{overflow-x:auto}.rm .mq-t{animation:none}.rm .nav{mix-blend-mode:normal}
+</style>
 </head>
-<body>
+<body data-t="light">
+<div class="bar" id="bar" aria-hidden="true"></div><div class="cur" id="cur" aria-hidden="true"><i></i></div>
 
-    <div class="cursor-dot" id="cursor-dot"></div>
-    <div class="cursor-ring" id="cursor-ring"></div>
-    
-    <canvas id="network-canvas"></canvas>
-    
-    <div id="ambient-glow"></div>
+<!-- PRELOADER: counter + name, lifted away with a clip-path curtain -->
+<div class="pre" id="pre" aria-hidden="true"><div><span>Harinand K.</span><p>ECE Undergraduate | Aspiring VLSI Engineer</p></div><b id="pn">0</b></div>
 
-    <nav>
-        <div class="container nav-content">
-            <div class="logo">HK.</div>
-            <div class="nav-links">
-                <a href="#about" class="nav-btn">About</a>
-                <a href="#skills" class="nav-btn">Skills</a>
-                <a href="#experience" class="nav-btn">Experience</a>
-                <a href="#projects" class="nav-btn">Projects</a>
-                <a href="#contact" class="nav-btn">Contact</a>
-            </div>
-        </div>
-    </nav>
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Harinand K. — back to top">Harinand K.</a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul id="menu"><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#education">Education</a></li><li><a href="#experience">Experience</a></li><li><a href="#contact">Contact</a></li></ul>
+</header>
 
-    <section id="hero">
-        <div class="container hero-content">
-            <p class="mono">Hi, my name is</p>
-            <h1>Harinand K.</h1>
-            <h2><span id="typewriter"></span><span class="cursor"></span></h2>
-            <div>
-                <a href="#projects" class="btn btn-solid nav-btn">View My Projects</a>
-                <a href="#contact" class="btn nav-btn">Get In Touch</a>
-            </div>
-        </div>
-    </section>
+<canvas id="gl" aria-hidden="true"></canvas><div class="orbfb" aria-hidden="true"></div>
 
-    <section id="about">
-        <div class="container">
-            <h2 class="section-title">About Me</h2>
-            <p>I am an engineering student at TKM College of Engineering with a deep passion for bringing theoretical electronics into the physical world. I specialize in embedded systems, IoT integration, and electromechanical prototyping. Whether I'm soldering a custom dot board or writing firmware to push sensor data to the cloud, I love taking complex concepts from initial schematics to fully functional, real-world builds.</p>
-        </div>
-    </section>
+<main>
+<!-- ================= HERO (sticky: the About section slides over it as a handoff) ================= -->
+<section class="hero" id="top" data-t="light" style="background:transparent">
+  <p class="scroll">Scroll ↓</p>
+  <figure class="ph hero-ph"><img src="main.jpeg" width="1200" height="1600" alt="Portrait of Harinand K. at night, wearing a dark blazer and brown shirt"></figure>
+  <div class="hero-in">
+    <p class="eyebrow"><i></i>Currently exploring: FIR decimation architectures</p>
+    <h1 class="mega" aria-label="Harinand K."><span class="l">Harinand</span><span class="l">K.</span></h1>
+    <div class="hero-row">
+      <p class="role">ECE Undergraduate | Aspiring VLSI Engineer</p>
+      <p>Electronics &amp; Communication Engineering student at TKM College of Engineering, building foundations in digital logic and Verilog HDL, with a focus on turning signal-processing algorithms into efficient digital hardware.</p>
+      <div class="ctas"><a class="btn mag" href="#work">View My Projects</a><a class="btn ghost mag" href="#contact">Get In Touch</a></div>
+    </div>
+  </div>
+</section>
 
-    <section id="skills">
-        <div class="container">
-            <h2 class="section-title">Technical Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-box"><h3>Microcontrollers</h3><ul class="skill-list"><li>ESP32</li><li>Arduino</li></ul></div>
-                <div class="skill-box"><h3>Hardware Fabrication</h3><ul class="skill-list"><li>Circuit Assembly</li><li>Precision Soldering (Dot Board & PCB)</li><li>Sensor Calibration</li></ul></div>
-                <div class="skill-box"><h3>Sensors & Components</h3><ul class="skill-list"><li>Load Cells</li><li>MPU-6050 Accelerometers</li><li>MQ-Series Gas Sensors</li><li>Piezoelectric Sensors</li><li>I2C Displays</li><li>Servo Motors</li></ul></div>
-                <div class="skill-box"><h3>Software & IoT</h3><ul class="skill-list"><li>Firebase Realtime Database</li><li>C/C++</li><li>IoT Cloud Integration</li></ul></div>
-            </div>
-        </div>
-    </section>
+<!-- ================= ABOUT ================= -->
+<section class="about" id="about" data-t="light">
+  <div class="mq" aria-label="Career interests"><div class="mq-t"><span>VLSI Design</span><span>Semiconductor Technology</span><span>Digital Electronics</span><span>Verilog HDL</span><span>RTL Design</span><span>ASIC &amp; SoC Development</span><span>DSP Hardware</span><span>Semiconductor Research</span></div></div>
+  <div class="about-in">
+    <p class="kick">profile</p>
+    <h2 data-split>Hardware-minded, <em>signal-driven.</em></h2>
+    <div class="stmt">
+      <p data-scrub>I am an <strong>Electronics and Communication Engineering</strong> student at <strong>TKM College of Engineering</strong> with a growing focus on digital hardware design and semiconductor technologies.</p>
+      <p data-scrub>I am building my foundation in digital logic and <strong>Verilog HDL</strong>, working towards deeper expertise in RTL design, VLSI and ASIC development.</p>
+      <p data-scrub>My project work combines digital signal processing, embedded systems and hardware prototyping. I am particularly interested in translating signal-processing algorithms, especially <strong>FIR filtering and decimation</strong>, into efficient digital architectures, and in exploring research-oriented chip design.</p>
+    </div>
+    <div class="bento">
+      <figure class="ph"><img src="WhatsApp%20Image%202026-12-13%20at%2010.06.27%20PM.jpeg" width="3000" height="4000" loading="lazy" alt="Harinand K. leaning on a green railing in a hillside meadow, with a tall conifer and a gazebo behind him"></figure>
+      <div class="tile hot" data-r><b><span data-n="9.3" data-d="1">9.3</span><small>/10</small></b><span>CGPA</span></div>
+      <div class="tile" data-r><b data-n="9">9</b><span>Completed projects</span></div>
+      <figure class="ph b"><img src="WhatsApp%20Image%202026-12-13%20at%2010.06.51%20PM.jpeg" width="3000" height="4000" loading="lazy" alt="Harinand K. standing by a green fence with clouds and mountains in the background"></figure>
+      <div class="tile" data-r><b data-n="1">1</b><span>Internship</span></div>
+      <div class="tile" data-r><b data-n="5">5</b><span>Campus roles</span></div>
+    </div>
+  </div>
+</section>
 
-    <section id="experience">
-        <div class="container">
-            <h2 class="section-title">Internship Experience</h2>
-            <div class="timeline">
-                <div class="timeline-item"><h3>Automotive Black Box & Crash Detection System</h3><p>Engineered an IoT telemetry system using an ESP32, accelerometer, and gas sensor to push live impact force and GPS coordinates to a Firebase database.</p></div>
-                <div class="timeline-item"><h3>Automated Floating Waste Collection System</h3><p>Designed the structural floating platform and integrated an automated conveyor belt mechanism for continuous aquatic debris removal.</p></div>
-                <div class="timeline-item"><h3>Vibration Analysis & Energy Harvesting</h3><p>Deployed piezoelectric sensors on concrete structures to measure, record, and quantify vibration-induced electrical currents.</p></div>
-                <div class="timeline-item"><h3>Weight-Activated Safety Lock</h3><p>Calibrated a load cell and programmed an Arduino with a servo motor to trigger actuation based on precise weight thresholds.</p></div>
-                <div class="timeline-item"><h3>Tremor Detection System</h3><p>Researched and developed a diagnostic system to accurately quantify physical tremors.</p></div>
-            </div>
-        </div>
-    </section>
+<!-- ================= WORK: pinned, horizontally scrolled (vertical stack on mobile) ================= -->
+<section class="work" id="work" data-t="dark" aria-label="Selected projects">
+  <div class="track">
+    <div class="wi"><p class="kick">selected projects</p><h2 data-split>Built, tested, <em>learned from</em></h2><p class="lead">From Verilog RTL to biomedical signal processing and IoT telemetry. Each card is marked as completed or in progress.</p></div>
 
-    <section id="projects">
-        <div class="container">
-            <h2 class="section-title">Academic & Collaborative Projects</h2>
-            <div class="projects-grid">
-                <div class="project-card"><p class="mono" style="margin-bottom: 0.5rem;">Microprocessors & Microcontrollers Course</p><h3>IoT Solar Panel Performance Monitor</h3><p>Built a live telemetry system for a 6V 250mA solar panel. Handled all circuit assembly and precision dot-board soldering to connect an ESP32 and I2C LCD. Pushed live metrics to Firebase to be visualized on a custom web dashboard.</p></div>
-                <div class="project-card"><p class="mono" style="margin-bottom: 0.5rem;">Safety Systems</p><h3>Adjustable Fire & Gas Alarm</h3><p>Co-developed an automated safety system using an MQ2 sensor for smoke/gas detection, integrating a potentiometer for dynamic, manual sensitivity calibration.</p></div>
-                <div class="project-card"><p class="mono" style="margin-bottom: 0.5rem;">Team Support</p><h3>Hardware Prototyping Collaborations</h3><p>Routinely assist teammates and other project groups with hardware fabrication, including precision dot-board soldering for a CPR feedback glove and assembling custom PCBs.</p></div>
-            </div>
-        </div>
-    </section>
+    <article class="pc wide tilt"><div class="top"><span>Featured · 01</span><span class="bd">Completed</span></div>
+      <h3>Smart Digital Stethoscope for Real-Time Heart and Lung Sound Analysis</h3><p class="cat">Signal Processing · Embedded &amp; IoT</p>
+      <p>Developed a digital auscultation device for heart and lung sound analysis using an STM32 microcontroller and an adaptive wavelet regression-based denoising approach.</p>
+      <div class="chain" aria-label="Signal chain"><span>MAX4466 mic</span><i>→</i><span>12-bit ADC @ 2 kHz</span><i>→</i><span>Chebyshev BPF</span><i>→</i><span>Symlet-15 DWT</span><i>→</i><span>Regression denoise</span></div>
+      <div class="cols"><div><h4>Hardware</h4><ul><li>STM32F401CCU6 Black Pill</li><li>MAX4466 microphone module</li><li>12-bit ADC</li><li>2000 Hz sampling frequency</li></ul></div>
+      <div><h4>Signal processing</h4><ul><li>Chebyshev band-pass filtering</li><li>Symlet 15 wavelet decomposition</li><li>Two separate pretrained regression models, for heart and lung sound denoising</li><li>Synthetic noise added to clean recordings during model training</li></ul></div></div></article>
 
-    <footer id="contact">
-        <div class="container">
-            <p class="contact-text">Always looking for the next hardware challenge. Let's build something.</p>
-            <div class="social-links">
-                <a href="mailto:harinandnandu25@gmail.com">Email</a>
-                <a href="https://www.linkedin.com/in/harinand-k-223864358" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="https://github.com/Hari2136" target="_blank" rel="noopener noreferrer">GitHub</a>
-            </div>
-            <p class="copyright">© 2026 Harinand K.</p>
-        </div>
-    </footer>
+    <article class="pc tilt"><div class="top"><span>Featured · 02</span><span class="bd">Completed</span></div>
+      <h3>Parameterized Ripple-Carry Adder</h3><p class="cat">Digital Design</p>
+      <p>Designed a parameterized ripple-carry adder using Verilog HDL. Implemented the carry propagation architecture using parameterized modules and generate constructs.</p>
+      <ul class="tags"><li>Verilog HDL</li><li>generate</li><li>Icarus Verilog</li><li>GTKWave</li></ul></article>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const cursorDot = document.getElementById('cursor-dot');
-            const cursorRing = document.getElementById('cursor-ring');
-            let mouseX = window.innerWidth / 2;
-            let mouseY = window.innerHeight / 2;
-            let ringX = mouseX;
-            let ringY = mouseY;
+    <article class="pc tilt"><div class="top"><span>03 · Team Project</span><span class="bd wip">In Progress</span></div>
+      <h3>Closed-Loop TENS Monitoring Concept</h3><p class="cat">Embedded &amp; IoT · Signal Processing · In Progress</p>
+      <p>An ongoing team project exploring physiological signal monitoring to estimate discomfort and dynamically adjust TENS stimulation intensity. The concept includes monitoring signals during stimulation pauses, and a current-sensing mechanism intended to detect abnormal current or electrode displacement.</p>
+      <ul class="tags"><li>ESP32</li><li>GSR</li><li>PPG</li><li>ECG</li><li>Current sensing</li></ul>
+      <p class="note">Concept under development. Monitoring components are proposed. This is not a validated medical device.</p></article>
 
-            window.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                cursorDot.style.left = `${mouseX}px`;
-                cursorDot.style.top = `${mouseY}px`;
-            });
+    <article class="pc tilt"><div class="top"><span>04</span><span class="bd">Completed</span></div>
+      <h3>IoT Solar Panel Performance Monitor</h3><p class="cat">Embedded &amp; IoT</p>
+      <p>Developed a live telemetry system for a 6 V, 250 mA solar panel using an ESP32 and I2C LCD, transmitting measured performance data to Firebase for display on a custom web dashboard.</p>
+      <ul class="tags"><li>ESP32</li><li>I2C LCD</li><li>Firebase</li><li>Web dashboard</li></ul></article>
 
-            function animateCursorRing() {
-                ringX += (mouseX - ringX) * 0.15;
-                ringY += (mouseY - ringY) * 0.15;
-                cursorRing.style.left = `${ringX}px`;
-                cursorRing.style.top = `${ringY}px`;
-                requestAnimationFrame(animateCursorRing);
-            }
-            if (window.innerWidth > 768) animateCursorRing();
+    <article class="pc tilt"><div class="top"><span>05</span><span class="bd">Completed</span></div>
+      <h3>Automotive Black Box &amp; Crash Detection</h3><p class="cat">Embedded &amp; IoT</p>
+      <p>Developed an IoT telemetry system using an ESP32, accelerometer and gas sensor to detect impact-related events and transmit event information and GPS coordinates to Firebase.</p>
+      <ul class="tags"><li>ESP32</li><li>Accelerometer</li><li>Gas sensor</li><li>GPS</li><li>Firebase</li></ul></article>
 
-            const interactables = document.querySelectorAll('a, button, .btn');
-            interactables.forEach(el => {
-                el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
-                el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
-            });
+    <article class="pc tilt"><div class="top"><span>06 · Co-developed</span><span class="bd">Completed</span></div>
+      <h3>Adjustable Fire &amp; Gas Alarm</h3><p class="cat">Embedded &amp; IoT</p>
+      <p>Co-developed a gas and smoke detection system using an MQ-2 sensor, with a potentiometer-based mechanism for manually adjusting detection sensitivity.</p>
+      <ul class="tags"><li>MQ-2 sensor</li><li>Potentiometer</li><li>Adjustable sensitivity</li></ul></article>
 
-            const scrollLinks = document.querySelectorAll('a.nav-btn[href^="#"]');
-            scrollLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-            });
+    <article class="pc tilt"><div class="top"><span>07</span><span class="bd">Completed</span></div>
+      <h3>Vibration Analysis &amp; Energy Harvesting</h3><p class="cat">Embedded &amp; IoT · Hardware &amp; Mechanisms</p>
+      <p>Worked with piezoelectric sensors deployed on concrete structures to measure and analyse vibration-induced electrical output.</p>
+      <ul class="tags"><li>Piezoelectric sensors</li><li>Vibration analysis</li><li>Energy harvesting</li></ul>
+      <p class="note">↳ carried out during the <a href="#experience">Phiscape internship</a></p></article>
 
-            const phrases = ["Electronics & IoT Engineering Student", "Hardware Prototyping", "Embedded Systems"];
-            let phraseIndex = 0; let charIndex = 0; let isDeleting = false;
-            const typewriterElement = document.getElementById('typewriter');
-            
-            function type() {
-                const currentPhrase = phrases[phraseIndex];
-                if (isDeleting) { typewriterElement.textContent = currentPhrase.substring(0, charIndex - 1); charIndex--; } 
-                else { typewriterElement.textContent = currentPhrase.substring(0, charIndex + 1); charIndex++; }
-                let typeSpeed = isDeleting ? 40 : 80;
-                if (!isDeleting && charIndex === currentPhrase.length) { typeSpeed = 2000; isDeleting = true; } 
-                else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; typeSpeed = 400; }
-                setTimeout(type, typeSpeed);
-            }
-            setTimeout(type, 800);
+    <article class="pc tilt"><div class="top"><span>08</span><span class="bd">Completed</span></div>
+      <h3>Automated Floating Waste Collection</h3><p class="cat">Hardware &amp; Mechanisms</p>
+      <p>Designed a floating platform and integrated an automated conveyor-belt mechanism intended to collect floating waste from water surfaces.</p>
+      <ul class="tags"><li>Floating platform</li><li>Conveyor mechanism</li><li>Automation</li></ul></article>
 
-            const glow = document.getElementById('ambient-glow');
-            let glowX = mouseX; let glowY = mouseY;
-            function animateGlow() {
-                glowX += (mouseX - glowX) * 0.04;
-                glowY += (mouseY - glowY) * 0.04;
-                glow.style.left = `${glowX}px`;
-                glow.style.top = `${glowY}px`;
-                requestAnimationFrame(animateGlow);
-            }
-            if (window.innerWidth > 768) animateGlow();
+    <article class="pc tilt"><div class="top"><span>09</span><span class="bd">Completed</span></div>
+      <h3>Weight-Activated Safety Lock</h3><p class="cat">Embedded &amp; IoT</p>
+      <p>Calibrated a load cell and programmed an Arduino with a servo motor to trigger a locking mechanism when a defined weight threshold was reached.</p>
+      <ul class="tags"><li>Arduino</li><li>Load cell</li><li>Servo motor</li><li>Calibration</li></ul></article>
 
-            // --- Network Canvas Logic ---
-            const canvas = document.getElementById('network-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth; 
-            canvas.height = window.innerHeight;
-            
-            const particles = []; 
-            // Scale particle count and connection distance based on screen size
-            const isMobile = window.innerWidth <= 768;
-            const particleCount = isMobile ? 35 : 65; // Fewer particles on mobile for performance
-            const connectionDistance = isMobile ? 150 : 250; // Shorter lines on mobile
+    <article class="pc tilt"><div class="top"><span>10</span><span class="bd">Completed</span></div>
+      <h3>Tremor Detection System</h3><p class="cat">Embedded &amp; IoT · Signal Processing</p>
+      <p>Researched and developed a sensor-based system to measure and quantify physical tremors.</p>
+      <ul class="tags"><li>Sensor-based measurement</li><li>Quantification</li></ul></article>
 
-            class Particle {
-                constructor() { 
-                    this.x = Math.random() * canvas.width; 
-                    this.y = Math.random() * canvas.height; 
-                    this.vx = (Math.random() - 0.5) * 0.2; 
-                    this.vy = (Math.random() - 0.5) * 0.2; 
-                    this.radius = Math.random() * 1.5 + 0.5; 
-                }
-                update() { 
-                    this.x += this.vx; 
-                    this.y += this.vy; 
-                    if (this.x > canvas.width) this.x = 0; 
-                    if (this.x < 0) this.x = canvas.width; 
-                    if (this.y > canvas.height) this.y = 0; 
-                    if (this.y < 0) this.y = canvas.height; 
-                }
-                draw() { 
-                    ctx.beginPath(); 
-                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); 
-                    ctx.fillStyle = 'rgba(0, 255, 204, 0.18)'; 
-                    ctx.fill(); 
-                }
-            }
-            
-            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
-            
-            function animateCanvas() {
-                requestAnimationFrame(animateCanvas);
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (let i = 0; i < particles.length; i++) {
-                    particles[i].update(); particles[i].draw();
-                    for (let j = i + 1; j < particles.length; j++) {
-                        let dist = Math.sqrt((particles[i].x - particles[j].x)**2 + (particles[i].y - particles[j].y)**2);
-                        if (dist < connectionDistance) {
-                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `rgba(0, 255, 204, ${(1 - dist / connectionDistance) * 0.15})`;
-                            ctx.lineWidth = 0.8; ctx.stroke();
-                        }
-                    }
-                }
-            }
-            
-            // Start the animation unconditionally so it runs on mobile too
-            animateCanvas();
-        });
-    </script>
+    <article class="pc tilt"><div class="top"><span>11</span><span class="bd">Contribution</span></div>
+      <h3>Hardware Prototyping Contributions</h3><p class="cat">Hardware &amp; Mechanisms</p>
+      <p>Supported other project groups with hardware fabrication, including precision dot-board soldering for a CPR feedback glove and assembly of custom PCBs.</p>
+      <ul class="tags"><li>Dot-board soldering</li><li>PCB assembly</li><li>Fabrication</li></ul></article>
+  </div>
+  <div class="wbar" aria-hidden="true"><i></i></div>
+</section>
 
+<!-- ================= SKILLS (cobalt takeover) ================= -->
+<section class="pad" id="skills" data-t="blue">
+  <p class="kick">technical skills</p>
+  <h2 data-split>The toolkit, <em>still compiling</em></h2>
+  <p class="lead">Competencies I have developed through coursework and hands-on projects, and that I am actively growing.</p>
+  <div style="margin-top:4rem">
+    <div class="sk" data-r><div><h3>Digital Design &amp; HDL</h3><small>primary focus</small></div><ul class="chips"><li class="chip">Verilog HDL Fundamentals</li><li class="chip">Combinational Logic Design</li><li class="chip">Parameterized RTL Modules</li><li class="chip">Testbench Development</li><li class="chip">Icarus Verilog</li><li class="chip">GTKWave</li></ul></div>
+    <div class="sk" data-r><div><h3>Signal Processing</h3><small>algorithms → hardware</small></div><ul class="chips"><li class="chip">Digital Signal Processing</li><li class="chip">Chebyshev Band-Pass Filtering</li><li class="chip">Symlet Wavelet Decomposition</li><li class="chip">Regression-Based Signal Denoising</li><li class="chip">Signal Acquisition &amp; Sampling</li></ul></div>
+    <div class="sk" data-r><div><h3>Embedded Systems</h3><small>microcontrollers</small></div><ul class="chips"><li class="chip">STM32</li><li class="chip">STM32CubeIDE</li><li class="chip">ESP32</li><li class="chip">Arduino</li><li class="chip">ADC Sampling</li><li class="chip">Sensor Interfacing</li><li class="chip">UART Communication</li></ul></div>
+    <div class="sk" data-r><div><h3>Programming &amp; Tools</h3><small>languages · workflow</small></div><ul class="chips"><li class="chip">C</li><li class="chip">C++</li><li class="chip">Python</li><li class="chip">Git</li><li class="chip">GitHub</li><li class="chip">Visual Studio Code</li></ul></div>
+    <div class="sk" data-r><div><h3>Electronics &amp; IoT</h3><small>build · solder · connect</small></div><ul class="chips"><li class="chip">Circuit Assembly</li><li class="chip">PCB &amp; Dot-Board Soldering</li><li class="chip">Sensor Calibration</li><li class="chip">Firebase Realtime Database</li><li class="chip">IoT Hardware Integration</li></ul></div>
+    <div class="sk" data-r><div><h3>Creative &amp; Media</h3><small>post-production</small></div><ul class="chips"><li class="chip">Adobe After Effects</li><li class="chip">Adobe Media Encoder</li><li class="chip">Video Editing</li><li class="chip">Motion Graphics</li><li class="chip">Videography</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= EDUCATION & RESEARCH ================= -->
+<section class="pad" id="education" data-t="light">
+  <p class="kick">education</p>
+  <h2 data-split>Academic <em>timeline</em></h2>
+  <ol class="tl" style="list-style:none;padding:0">
+    <li data-r><div class="per">2024 — 2028</div><div><h3>B.Tech, Electronics and Communication Engineering</h3><p>TKM College of Engineering</p><p>Kollam, Kerala, India</p>
+      <div class="gpa"><b><span data-n="9.3" data-d="1">9.3</span><small>/10</small></b><div><small>Current CGPA</small><div class="meter"><i></i></div></div></div></div><span class="bd wip">Ongoing</span></li>
+    <li data-r><div class="per">2021 — 2023</div><div><h3>Higher Secondary Education (Classes 11 &amp; 12)</h3><p>St. Joseph's Higher Secondary School</p><p>Thalassery, Kannur, Kerala, India</p></div><span class="bd">Completed</span></li>
+  </ol>
+  <article class="card" data-r>
+    <div class="chips"><span class="bd">Research interests</span><span class="bd wip">Exploratory</span></div>
+    <h3>Current direction: FIR decimation in hardware</h3>
+    <p style="max-width:44rem;opacity:.85">I am exploring an FIR decimation architecture: filtering and down-sampling a signal so that it can be realised efficiently as digital hardware.</p>
+    <p class="note" style="max-width:44rem"><strong>Longer-term goal:</strong> hardware implementation and, potentially, a tape-out. This is a research direction in progress, not a completed project.</p>
+    <ul class="chips"><li class="chip">FIR Filter Architectures</li><li class="chip">FIR Decimation</li><li class="chip">DSP Hardware</li><li class="chip">RTL Design</li><li class="chip">ASIC Design</li><li class="chip">Semiconductor Technologies</li><li class="chip">Efficient Digital Architectures</li></ul>
+  </article>
+</section>
+
+<!-- ================= EXPERIENCE & LEADERSHIP ================= -->
+<section class="pad" id="experience" data-t="dark">
+  <p class="kick">professional experience</p>
+  <h2 data-split>Industry <em>exposure</em></h2>
+  <article class="card exp" data-r>
+    <div><h3>Embedded System Engineer</h3><p style="margin-top:.5rem"><strong>Phiscape</strong> &nbsp;<span class="bd">Internship</span></p></div>
+    <div class="dur"><b data-n="10">10</b><span>months</span></div>
+    <div class="meta"><span>Jan 2026 – Oct 2026</span><span>Kollam, Kerala, India</span></div>
+    <p style="opacity:.88">Worked on vibration analysis and energy harvesting, deploying piezoelectric sensors on concrete structures to measure and analyse vibration-induced electrical output.</p>
+    <ul class="tags"><li>Piezoelectric sensors</li><li>Vibration analysis</li><li>Energy harvesting</li><li>Structural sensing</li></ul>
+  </article>
+
+  <div style="margin-top:clamp(4rem,10vh,7rem)">
+    <p class="kick">leadership &amp; campus activities</p>
+    <h2 data-split>Beyond the <em>bench</em></h2>
+    <p class="lead">Technical community work with IEEE, and visual storytelling with the campus photography club.</p>
+  </div>
+  <div class="org" data-r><h3>IEEE at TKMCE</h3><p>Student Branch, TKM College of Engineering</p>
+    <div class="role"><h4>Vice Chair</h4><span class="u">IEEE CAS Student Branch Chapter, TKMCE</span><span class="d">Mar 2026 – Present</span></div>
+    <div class="role"><h4>Secretary</h4><span class="u">IEEE Education Society · IEEE Student Branch, TKMCE</span><span></span><p>Contribute to student-focused technical learning initiatives and educational activities, including workshops, quizzes and knowledge-sharing sessions.</p></div>
+    <div class="role"><h4>Video Editor</h4><span class="u">IEEE Student Branch, TKMCE</span><span class="d">Jan 2025 – Present</span><p>Create visual content highlighting technical events, workshops and student initiatives, including post-production and motion graphics.</p></div>
+  </div>
+  <div class="org" data-r><h3>TKM Photography Club</h3><p>TKM College of Engineering</p>
+    <div class="role"><h4>Program Coordinator</h4><span class="u">TKM Photography Club</span><span class="d">Apr 2026 – Present</span></div>
+    <div class="role"><h4>Video Editor</h4><span class="u">TKM Photography Club</span><span class="d">Aug 2024 – Present</span><p>Produce visual content for college events and campaigns, focusing on post-production and motion graphics using Adobe After Effects and Adobe Media Encoder.</p></div>
+  </div>
+</section>
+
+<!-- ================= CONTACT (ember takeover) ================= -->
+<section class="pad contact" id="contact" data-t="ember">
+  <p class="kick">contact</p>
+  <h2 data-split>Let's <em>connect.</em></h2>
+  <div class="cgrid">
+    <div>
+      <p class="lead" style="margin:0 0 2rem">Reach out about opportunities, collaborations, or conversations on VLSI, digital design and signal-processing hardware.</p>
+      <a class="cl" href="mailto:harinandnandu25@gmail.com"><div><b>Email</b><span>harinandnandu25@gmail.com</span></div><span aria-hidden="true">↗</span></a>
+      <a class="cl" href="https://www.linkedin.com/in/harinand-k-223864358" target="_blank" rel="noopener noreferrer"><div><b>LinkedIn</b><span>in/harinand-k-223864358</span></div><span aria-hidden="true">↗</span></a>
+      <a class="cl" href="https://github.com/Hari2136" target="_blank" rel="noopener noreferrer"><div><b>GitHub</b><span>github.com/Hari2136</span></div><span aria-hidden="true">↗</span></a>
+      <div class="ctas" style="margin-top:2rem"><a class="btn mag" href="mailto:harinandnandu25@gmail.com">Send an Email</a><button class="btn ghost mag" id="copy" type="button">Copy Email Address</button><span class="sr" role="status" id="cs"></span></div>
+    </div>
+    <figure class="ph"><img src="WhatsApp%20Image%202026-12-13%20at%2010.07.17%20PM.jpeg" width="1200" height="1600" loading="lazy" alt="Harinand K. at night in a dark suit, looking down while adjusting his jacket"></figure>
+  </div>
+  <footer class="foot"><span>© <span id="yr">2026</span> Harinand K.</span><span>Designed &amp; built with HTML, CSS, GSAP, Lenis and Three.js</span><a href="#top">Back to top ↑</a></footer>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const SM = innerWidth < 900, H = document.documentElement;
+const E = 'expo.out', EIO = 'expo.inOut';          // the only two easings used site-wide
+$('#yr').textContent = new Date().getFullYear();
+$$('img').forEach(i => { const f = () => i.parentNode.classList.add('miss'); i.complete && !i.naturalWidth ? f() : i.addEventListener('error', f); });
+
+/* THEME MORPH: each section declares data-t; body vars cross-fade as it crosses viewport centre */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (document.body.dataset.t = e.target.dataset.t)), { rootMargin: '-50% 0px -50% 0px' });
+$$('section[data-t]').forEach(s => io.observe(s));
+
+/* NAV + anchors + copy */
+const nav = $('#nav'), burger = $('#burger');
+burger.onclick = () => burger.setAttribute('aria-expanded', nav.classList.toggle('open'));
+let lenis = null;
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); nav.classList.remove('open');
+  lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView();
+}));
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText('harinandnandu25@gmail.com'); $('#cs').textContent = 'Email address copied'; $('#copy').textContent = 'Copied ✓'; setTimeout(() => $('#copy').textContent = 'Copy Email Address', 2200); } catch (e) { location.href = 'mailto:harinandnandu25@gmail.com'; } };
+$$('.mq-t').forEach(t => { t.insertAdjacentHTML('beforeend', t.innerHTML); });   // duplicate for seamless loop
+
+if (RM || !window.gsap || !window.ScrollTrigger) {          // graceful fallback: static, fully readable page
+  H.classList.add('rm'); $('#pre').remove(); $$('.ph img').forEach(i => i.style.transform = 'none'); return;
+}
+gsap.registerPlugin(ScrollTrigger);
+if (FINE) document.body.classList.add('fine');
+
+/* SMOOTH SCROLL: Lenis drives ScrollTrigger */
+lenis = new Lenis({ lerp: .09 });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+lenis.stop();
+gsap.to('#bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+
+/* TEXT SPLIT: words wrapped in masks; rises from below on scroll (data-split) or fills in (data-scrub) */
+function split(el) {
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const f = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(p => { if (!p.trim()) return f.append(p);
+        const w = document.createElement('span'), c = document.createElement('span'); w.className = 'w'; c.className = 'c'; c.textContent = p; w.append(c); f.append(w); });
+      n.replaceWith(f); } else if (n.nodeType === 1) split(n);
+  });
+}
+$$('[data-split]').forEach(el => { split(el); const c = $$('.c', el); gsap.set(c, { yPercent: 110 });
+  gsap.to(c, { yPercent: 0, duration: 1.4, ease: E, stagger: .06, scrollTrigger: { trigger: el, start: 'top 88%' } }); });
+$$('[data-scrub]').forEach(el => { el.classList.add('scrub'); split(el);
+  gsap.fromTo($$('.c', el), { opacity: .16 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 55%', scrub: true } }); });
+
+/* GENERIC REVEALS + COUNTERS + IMAGE MASKS (clip-path wipe + inner parallax) */
+gsap.set('[data-r]', { opacity: 0, y: 50 });
+ScrollTrigger.batch('[data-r]', { start: 'top 92%', once: true, onEnter: b => gsap.to(b, { opacity: 1, y: 0, duration: 1.4, ease: E, stagger: .1 }) });
+$$('[data-n]').forEach(el => { const to = +el.dataset.n, d = +el.dataset.d || 0, o = { v: 0 }; el.textContent = (0).toFixed(d);
+  ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(o, { v: to, duration: 1.4, ease: E, onUpdate: () => el.textContent = o.v.toFixed(d) }) }); });
+$$('main .ph:not(.hero-ph)').forEach(f => { const i = $('img', f);
+  gsap.fromTo(f, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: EIO, scrollTrigger: { trigger: f, start: 'top 90%' } });
+  gsap.fromTo(i, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: f, scrub: true } }); });
+
+/* HERO HANDOFF: hero is sticky; About slides over it while hero text scales/fades and the orb shrinks away */
+const hand = { trigger: '#about', start: 'top bottom', end: 'top 15%', scrub: true };
+gsap.to('.hero-in', { scale: .9, opacity: 0, yPercent: -10, ease: 'none', scrollTrigger: hand });
+gsap.to('.hero-ph', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: hand });
+
+/* WORK: pinned horizontal gallery on desktop; plain vertical stack below 900px */
+ScrollTrigger.matchMedia({ '(min-width: 900px)': () => {
+  const tr = $('.track'), dist = () => tr.scrollWidth - innerWidth;
+  gsap.to(tr, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#work', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true,
+    onUpdate: s => gsap.set('.wbar i', { scaleX: s.progress }) } });
+} });
+
+/* TILT CARDS, MAGNETIC BUTTONS, CUSTOM CURSOR (pointer-fine devices only) */
+if (FINE) {
+  $$('.tilt').forEach(c => { gsap.set(c, { transformPerspective: 900 });
+    const rx = gsap.quickTo(c, 'rotationX', { duration: 1, ease: E }), ry = gsap.quickTo(c, 'rotationY', { duration: 1, ease: E });
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry((e.clientX - r.left) / r.width * 10 - 5); rx(-((e.clientY - r.top) / r.height * 10 - 5)); });
+    c.addEventListener('pointerleave', () => { rx(0); ry(0); }); });
+  $$('.mag').forEach(b => { const x = gsap.quickTo(b, 'x', { duration: 1, ease: E }), y = gsap.quickTo(b, 'y', { duration: 1, ease: E });
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .35); y((e.clientY - r.top - r.height / 2) * .35); });
+    b.addEventListener('pointerleave', () => { x(0); y(0); }); });
+  const cur = $('#cur'), cx = gsap.quickTo(cur, 'x', { duration: 1, ease: E }), cy = gsap.quickTo(cur, 'y', { duration: 1, ease: E });
+  addEventListener('pointermove', e => { cx(e.clientX); cy(e.clientY); });
+  document.addEventListener('pointerover', e => cur.classList.toggle('big', !!e.target.closest('a,button,.tilt')));
+}
+
+/* 3D HERO: displaced gradient orb (Three.js). Lazy-initialised after preload; paused when hero is covered; DPR capped */
+function orb() {
+  if (!window.THREE) return H.classList.add('nogl');
+  let r; try { r = new THREE.WebGLRenderer({ canvas: $('#gl'), alpha: true, antialias: !SM }); } catch (e) { return H.classList.add('nogl'); }
+  r.setPixelRatio(Math.min(devicePixelRatio, SM ? 1.25 : 1.75));
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 50); cam.position.z = 5;
+  const u = { t: { value: 0 }, a: { value: new THREE.Color('#FF4A1C') }, b: { value: new THREE.Color('#2F3DFF') }, c: { value: new THREE.Color('#EEE8DC') } };
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, SM ? 20 : 40), new THREE.ShaderMaterial({ uniforms: u,
+    vertexShader: `uniform float t;varying vec3 n,v;varying float d;
+      float h(vec3 p){return sin(p.x*2.1+t)*sin(p.y*2.3-t*.8)*sin(p.z*2.+t*.6);}
+      void main(){vec3 p=position;d=h(p*1.4)*.24+h(p*3.1)*.06;p+=normal*d;n=normalize(normalMatrix*normal);
+      vec4 mv=modelViewMatrix*vec4(p,1.);v=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `uniform vec3 a,b,c;uniform float t;varying vec3 n,v;varying float d;
+      void main(){vec3 N=normalize(n);float f=pow(1.-max(dot(N,normalize(v)),0.),2.2);
+      float k=clamp(smoothstep(-.2,.25,d)+N.y*.3+.3*sin(N.x*2.+t*.5),0.,1.);
+      gl_FragColor=vec4(mix(mix(b,a,k),c,f*.85),1.);}` }));
+  sc.add(m);
+  const place = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); m.position.set(innerWidth > 900 ? 1.7 : 0, innerWidth > 900 ? .2 : 1.1, 0); };
+  place(); addEventListener('resize', place);
+  let on = true, mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  ScrollTrigger.create({ trigger: '#about', start: 'top top', onToggle: s => on = !s.isActive && scrollY < innerHeight * 1.5 });
+  gsap.to(m.scale, { x: .5, y: .5, z: .5, ease: 'none', scrollTrigger: hand });
+  gsap.to('#gl', { opacity: 0, ease: 'none', scrollTrigger: hand });
+  gsap.fromTo('#gl', { opacity: 0 }, { opacity: 1, duration: 1.4, ease: E, delay: .2, overwrite: false });
+  gsap.ticker.add(t => { if (!on || document.hidden) return; u.t.value = t * .7; m.rotation.y += (mx * 1.2 - m.rotation.y) * .04; m.rotation.x += (my * .8 - m.rotation.x) * .04; r.render(sc, cam); });
+}
+
+/* PRELOADER → HERO INTRO: counter, curtain lift (clip-path), chars rise, photo wipes in */
+const hl = $$('.mega .l'); hl.forEach(l => { l.innerHTML = [...l.textContent].map(c => `<span class="w"><span class="c">${c}</span></span>`).join(''); });
+gsap.set('.mega .c', { yPercent: 115 }); gsap.set(['.eyebrow', '.hero-row', '.scroll', '.nav'], { opacity: 0, y: 24 });
+gsap.set('.hero-ph', { clipPath: 'inset(100% 0 0 0)' });
+function run() {
+  const o = { v: 0 }, tl = gsap.timeline();
+  tl.to(o, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => $('#pn').textContent = Math.round(o.v) })
+    .to('#pre', { clipPath: 'inset(0 0 100% 0)', duration: 1.4, ease: EIO })
+    .call(() => { lenis.start(); orb(); }, null, '-=.6')
+    .to('.mega .c', { yPercent: 0, duration: 1.4, ease: E, stagger: .05 }, '-=.9')
+    .to(['.eyebrow', '.hero-row', '.scroll', '.nav'], { opacity: 1, y: 0, duration: 1.4, ease: E, stagger: .1 }, '-=1')
+    .to('.hero-ph', { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: EIO }, '-=1.2')
+    .set('#pre', { display: 'none' });
+}
+document.readyState === 'complete' ? run() : addEventListener('load', run);
+setTimeout(() => { if ($('#pre') && getComputedStyle($('#pre')).display !== 'none' && !lenis.isStopped === false && +$('#pn').textContent === 0) run(); }, 6000);
+})();
+</script>
 </body>
 </html>
